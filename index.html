@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Calcujust</title>
+	<style>
+		body {
+			background: #101522;
+			color: #fff;
+			font-family: 'Segoe UI', Arial, sans-serif;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			height: 100vh;
+			margin: 0;
+		}
+		.calculator {
+			background: #181c2f;
+			border-radius: 20px;
+			box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+			padding: 30px 25px 25px 25px;
+			width: 370px;
+		}
+		.display {
+			background: #22263a;
+			color: #00bfff;
+			font-size: 2rem;
+			border-radius: 10px;
+			padding: 18px 10px;
+			margin-bottom: 18px;
+			text-align: right;
+			min-height: 40px;
+			word-break: break-all;
+		}
+		.buttons {
+			display: grid;
+			grid-template-columns: repeat(5, 1fr);
+			gap: 12px;
+		}
+		button {
+			background: #23294a;
+			color: #00bfff;
+			border: none;
+			border-radius: 8px;
+			font-size: 1.1rem;
+			padding: 18px 0;
+			cursor: pointer;
+			transition: background 0.2s, color 0.2s;
+		}
+		button:active {
+			background: #00bfff;
+			color: #181c2f;
+		}
+		.btn-func {
+			color: #1e90ff;
+		}
+		.btn-op {
+			color: #00bfff;
+		}
+		.btn-eq {
+			background: #00bfff;
+			color: #181c2f;
+			grid-column: span 2;
+		}
+		.btn-ac {
+			color: #ff3860;
+		}
+	</style>
+</head>
+<body>
+	<div class="calculator">
+		<div class="display" id="display">0</div>
+		<div class="buttons">
+			<button class="btn-func" onclick="inputFunc('sin(')">sin</button>
+			<button class="btn-func" onclick="inputFunc('cos(')">cos</button>
+			<button class="btn-func" onclick="inputFunc('tan(')">tan</button>
+			<button class="btn-func" onclick="inputFunc('log(')">log</button>
+			<button class="btn-func" onclick="inputFunc('ln(')">ln</button>
+			<button class="btn-func" onclick="inputFunc('sqrt(')">√</button>
+			<button class="btn-func" onclick="inputFunc('^')">x<sup>y</sup></button>
+			<button class="btn-func" onclick="inputFunc('(')">(</button>
+			<button class="btn-func" onclick="inputFunc(')')">)</button>
+			<button class="btn-func" onclick="inputFunc('pi')">π</button>
+			<button onclick="inputNum('7')">7</button>
+			<button onclick="inputNum('8')">8</button>
+			<button onclick="inputNum('9')">9</button>
+			<button class="btn-op" onclick="inputOp('/')">÷</button>
+			<button class="btn-func" onclick="inputFunc('e')">e</button>
+			<button onclick="inputNum('4')">4</button>
+			<button onclick="inputNum('5')">5</button>
+			<button onclick="inputNum('6')">6</button>
+			<button class="btn-op" onclick="inputOp('*')">×</button>
+			<button class="btn-func" onclick="inputFunc('!')">n!</button>
+			<button onclick="inputNum('1')">1</button>
+			<button onclick="inputNum('2')">2</button>
+			<button onclick="inputNum('3')">3</button>
+			<button class="btn-op" onclick="inputOp('-')">−</button>
+			<button class="btn-func" onclick="inputFunc('ans')">Ans</button>
+			<button onclick="inputNum('0')">0</button>
+			<button onclick="inputNum('.')">.</button>
+			<button class="btn-ac" onclick="clearDisplay()">AC</button>
+			<button class="btn-op" onclick="inputOp('+')">+</button>
+			<button class="btn-eq" onclick="calculate()">=</button>
+		</div>
+	</div>
+	<script>
+		let display = document.getElementById('display');
+		let current = '';
+		let lastAns = 0;
+
+		function inputNum(num) {
+			if (current === '0') current = '';
+			current += num;
+			updateDisplay();
+		}
+
+		function inputOp(op) {
+			if (current === '' && op === '-') {
+				current = '-';
+			} else if (current !== '' && !isOperator(current.slice(-1))) {
+				current += op;
+			}
+			updateDisplay();
+		}
+
+		function inputFunc(func) {
+			if (func === 'pi') {
+				current += Math.PI;
+			} else if (func === 'e') {
+				current += Math.E;
+			} else if (func === '!') {
+				if (current !== '' && !isOperator(current.slice(-1))) {
+					current += '!';
+				}
+			} else if (func === 'ans') {
+				current += lastAns;
+			} else {
+				current += func;
+			}
+			updateDisplay();
+		}
+
+		function clearDisplay() {
+			current = '';
+			updateDisplay();
+		}
+
+		function updateDisplay() {
+			display.textContent = current === '' ? '0' : current;
+		}
+
+		function isOperator(char) {
+			return ['+', '-', '*', '/','^'].includes(char);
+		}
+
+		function calculate() {
+			try {
+				let expr = current
+					.replace(/π/g, Math.PI)
+					.replace(/e/g, Math.E)
+					.replace(/\^/g, '**')
+					.replace(/log\(/g, 'Math.log10(')
+					.replace(/ln\(/g, 'Math.log(')
+					.replace(/sqrt\(/g, 'Math.sqrt(')
+					.replace(/sin\(/g, 'Math.sin(')
+					.replace(/cos\(/g, 'Math.cos(')
+					.replace(/tan\(/g, 'Math.tan(');
+
+				// Handle factorial
+				expr = expr.replace(/(\d+|\([^\)]+\))!/g, function(match, n) {
+					return 'factorial(' + n + ')';
+				});
+
+				// Evaluate
+				let result = Function('factorial', 'return ' + expr)(factorial);
+				if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
+					display.textContent = result;
+					lastAns = result;
+					current = '';
+				} else {
+					display.textContent = 'Error';
+				}
+			} catch (e) {
+				display.textContent = 'Error';
+			}
+		}
+
+		function factorial(n) {
+			n = Number(n);
+			if (n < 0) return NaN;
+			if (n === 0 || n === 1) return 1;
+			let res = 1;
+			for (let i = 2; i <= n; i++) res *= i;
+			return res;
+		}
+	</script>
+</body>
+</html>
